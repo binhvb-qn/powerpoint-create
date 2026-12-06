@@ -1167,7 +1167,7 @@ function pShow(i,back){
   pi=i;const els=layout(st.slides[i],i,st.slides,T(),deckTitle());
   const pan=els.find(e=>e.name==='!!panel'),mk=els.find(e=>e.name==='!!mark');box($('pp'),pan);box($('pm'),mk);
   const bgE=els.find(e=>e.name==='!!bg');$('ps').style.backgroundImage=bgE&&/^data:image\/(png|jpeg);base64,/.test(bgE.data)?`url(${bgE.data})`:'none';
-  const rest=els.filter(e=>e.name!=='!!panel'&&e.name!=='!!mark'&&e.name!=='!!bg');for(const a of document.querySelectorAll('#pl video,#pl audio'))a.pause();const reveal=$('oReveal').checked&&['bullets','cards','stats','steps','split'].includes(st.slides[i].type);
+  const rest=els.filter(e=>e.name!=='!!panel'&&e.name!=='!!mark'&&e.name!=='!!bg');for(const a of document.querySelectorAll('#pl video,#pl audio'))a.pause();const reveal=$('oReveal').checked&&['bullets','cards','stats','steps','split','diagram','team','org'].includes(st.slides[i].type);
   maxG=Math.max(0,...rest.map(e=>e.g||0));rev=reveal&&!back?0:maxG;
   const L=$('pl');L.classList.add('out');
   setTimeout(()=>{L.classList.remove('out');L.innerHTML=rest.map(e=>elHtml(e,'g'+(e.g||0),false,'present')).join('');
@@ -1175,7 +1175,7 @@ function pShow(i,back){
     requestAnimationFrame(()=>requestAnimationFrame(()=>apply()));for(const v of L.querySelectorAll('[data-auto]')){v.play().then(()=>{const b=v.parentElement.querySelector('.mplay');if(b)b.classList.add('on')}).catch(()=>{})}},250);
   $('pc').textContent=`${i+1} / ${st.slides.length}`;
 }
-function apply(){for(const k of $('pl').children){const g=+(k.className.match(/g(\d+)/)||[0,0])[1];k.classList.toggle('in',g<=rev)}}
+function apply(){for(const k of $('pl').children){const g=+((k.getAttribute('class')||'').match(/(?:^|\s)g(\d+)/)||[0,0])[1];k.classList.toggle('in',g<=rev)}}
 function next(){if(rev<maxG){rev++;for(const k of $('pl').children)k.style.transitionDelay='0s';apply()}else if(pi<st.slides.length-1)pShow(pi+1)}
 function prev(){if(pi>0)pShow(pi-1,true)}
 function exitShow(){for(const a of document.querySelectorAll('#pl video,#pl audio'))a.pause();$('show').classList.remove('on');if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}
