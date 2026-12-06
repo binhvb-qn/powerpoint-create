@@ -199,12 +199,12 @@ details.acc .accb{padding:0 16px 16px;animation:acc .3s ease}
       <div id="mList" class="ml"></div>
       <p class="hint">Kéo trên slide để di chuyển, kéo ô vuông ở góc để đổi kích thước. Video nên dùng MP4 (H.264), âm thanh MP3 hoặc M4A để PowerPoint phát được. File lưu trong trình duyệt này và được nhúng vào file .pptx khi xuất.</p>
     </fieldset>
-    <fieldset class="hsf"><legend>Kiểu tiêu đề</legend>
+    <fieldset class="hsf"><legend>Kiểu tiêu đề (chỉ áp dụng cho tiêu đề slide)</legend>
       <div class="g2">
         <div><label class="lbl" for="hStyle">Kiểu</label><select id="hStyle"><option value="plain">Thường</option><option value="band">Nền màu</option><option value="line">Kẻ dưới</option></select></div>
         <div><label class="lbl" for="hSize">Cỡ chữ</label><select id="hSize"><option value="">Tự động</option><option>20</option><option>24</option><option>28</option><option>32</option><option>36</option><option>40</option><option>44</option></select></div>
         <div><label class="lbl" for="hColor">Màu</label><select id="hColor"><option value="">Tự động</option><option value="accent">Màu nhấn</option><option value="ink">Màu chữ</option><option value="custom">Tùy chọn…</option></select></div>
-        <div><label class="lbl" for="hCustom">Màu tùy chọn</label><input type="color" id="hCustom" style="width:100%;height:44px;border:1px solid var(--line);border-radius:8px;padding:3px;background:none"></div>
+        <div><label class="lbl" for="hCustom">Màu tùy chọn (bấm để chọn)</label><input type="color" id="hCustom" style="width:100%;height:44px;border:1px solid var(--line);border-radius:8px;padding:3px;background:none;cursor:pointer"></div>
       </div>
       <div class="hrow"><span class="seg" id="hAlign"><button data-a="left" title="Căn trái">⟸ Trái</button><button data-a="center" title="Căn giữa">Giữa</button><button data-a="right" title="Căn phải">Phải ⟹</button></span>
         <label class="chk"><input type="checkbox" id="hBold"> Đậm</label><label class="chk"><input type="checkbox" id="hItal"> Nghiêng</label></div>
@@ -223,6 +223,13 @@ details.acc .accb{padding:0 16px 16px;animation:acc .3s ease}
 </div>
 
 <style>
+.fmt{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 8px;padding:6px 8px;border:1px solid var(--line);border-radius:10px;background:var(--zone);min-height:48px;font-size:13px}
+.fmt .fn{font-weight:600;color:var(--mut);margin-right:4px}.fmt.on .fn{color:var(--co)}.fmt .fg{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.fmt button{min-height:34px;min-width:34px;padding:0 8px;font-size:13px}.fmt button[aria-pressed=true]{background:var(--co);color:#fff;border-color:var(--co)}.fmt .sep{width:1px;height:22px;background:var(--line)}
+.fmt .fs{min-width:30px;text-align:center;font-variant-numeric:tabular-nums}.sw2{display:inline-flex;gap:4px}.sw2 button{width:26px;min-width:26px;height:26px;min-height:26px;padding:0;border-radius:50%;border:2px solid var(--line)}
+.sw2 button[aria-pressed=true]{outline:2px solid var(--co);outline-offset:2px;background-clip:padding-box}.sw2 .au{font-size:10px;background:var(--card);color:var(--ink)}
+.fmt .cc{position:relative;display:inline-grid;place-items:center;width:34px;height:34px;border:1px solid var(--line);border-radius:8px;background:var(--card);cursor:pointer;font-size:15px}.fmt .cc input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;padding:0;border:0}
+#big .sel{outline:2px solid #ffb300!important;outline-offset:2px}
 .pv .stage{border-radius:10px;overflow:hidden;box-shadow:0 1px 0 var(--line),0 12px 40px -18px rgba(18,64,224,.45);border:1px solid var(--line)}
 .sl{position:relative;aspect-ratio:16/9;container-type:inline-size;overflow:hidden;background:#fff}
 .sl>*{position:absolute}
@@ -258,11 +265,19 @@ details.acc .accb{padding:0 16px 16px;animation:acc .3s ease}
 </style>
 <section class="pv"><div class="stick">
   <div class="lang" id="langBar"><span>Ngôn ngữ</span><span class="seg" id="langSeg"><button data-l="vi">Tiếng Việt</button><button data-l="ja">日本語 business</button><button data-l="en">English business</button></span><button id="bTr" hidden>✦ Dịch lại</button><span class="lst" id="langMsg" aria-live="polite"></span></div>
+  <div class="fmt" id="fmt" role="toolbar" aria-label="Định dạng khối chữ đang chọn">
+    <span class="fn" id="fmtN">Chọn một khối chữ trên slide để định dạng</span>
+    <span class="fg" id="fmtTools" hidden>
+      <span class="sw2" id="fmtCol"></span><label class="cc" title="Màu tùy chọn"><input type="color" id="fmtCustom" aria-label="Màu tùy chọn">🎨</label>
+      <span class="sep"></span><button data-f="smaller" title="Nhỏ hơn" aria-label="Cỡ chữ nhỏ hơn">A−</button><span class="fs" id="fmtSize">14</span><button data-f="bigger" title="Lớn hơn" aria-label="Cỡ chữ lớn hơn">A+</button>
+      <span class="sep"></span><button data-f="bold" aria-label="Đậm"><b>B</b></button><button data-f="italic" aria-label="Nghiêng"><i>I</i></button>
+      <span class="sep"></span><button data-f="left" aria-label="Căn trái">⟸</button><button data-f="center" aria-label="Căn giữa">≡</button><button data-f="right" aria-label="Căn phải">⟹</button>
+      <span class="sep"></span><button data-f="reset" title="Về định dạng gốc">↺ Gốc</button><button data-f="all" title="Áp dụng định dạng này cho cùng loại khối trên mọi slide">Áp dụng mọi slide</button></span></div>
   <div class="stage"><div class="sl" id="big"></div></div>
   <div class="nav"><button id="bPrev" aria-label="Slide trước">←</button><span class="c" id="cnt"></span><button id="bReset" title="Đưa các khối của slide này về vị trí gốc">Vị trí gốc</button><button id="bNext" aria-label="Slide sau">→</button></div>
   <div class="pn"><label for="pvNotes">Ghi chú người nói <span>chỉ hiện ở đây và trong Notes của PowerPoint, không hiện khi trình chiếu</span></label><textarea id="pvNotes" rows="5"></textarea></div>
   <div class="qb" id="qb" hidden><span>Hiển thị số liệu:</span><span class="seg"><button data-v="table">▦ Bảng</button><button data-v="chart">📊 Biểu đồ</button></span><span class="kinds" id="qkinds"></span></div>
-  <p class="hint" style="margin:-4px 0 10px">Click vào chữ trên slide để sửa trực tiếp · kéo chữ để đổi vị trí (các ý kéo theo cả nhóm); đường hồng hiện khi khối thẳng hàng với lề, tâm slide hoặc khối khác và tự hút vào, giữ Alt để tắt hút.</p>
+  <p class="hint" style="margin:-4px 0 10px">Click vào chữ trên slide để chọn và sửa trực tiếp; thanh Định dạng phía trên đổi màu, cỡ, đậm, nghiêng, căn lề cho khối đang chọn · kéo chữ để đổi vị trí (các ý kéo theo cả nhóm); đường hồng hiện khi khối thẳng hàng với lề, tâm slide hoặc khối khác và tự hút vào, giữ Alt để tắt hút.</p>
   <div class="strip" id="strip"></div>
   <div class="opt"><label><input type="checkbox" id="oReveal" checked> Hiện từng ý khi click</label><label><input type="checkbox" id="oNotes" checked> Ghi chú người nói khi xuất</label></div>
   <p class="hint">File xuất ra dùng hiệu ứng Morph (PowerPoint 2019 trở lên, Microsoft 365) nên khối nền trượt mượt giữa các slide giống khi trình chiếu ở đây.</p>
@@ -721,6 +736,7 @@ function layout(s,i,slides,t,deckTitle){
       if(m.back){E.splice(back,0,el);back++;if(m.dim){E.splice(back,0,{t:'rect',x:0,y:0,w:W,h:H,fill:t.bg||'FFFFFF',alpha:100-m.dim,name:'!!mdim'+m.id});back++}}else E.push(el)}}
   const off=s.off||{};
   for(const e of E){const dk=e.dkey||(e.k&&!/^i\d/.test(e.k)?e.k:(e.g&&!e.name?'g'+e.g:null));if(!dk)continue;e.dk=dk;const o=off[dk];if(o){e.x+=o.dx||0;e.y+=o.dy||0}}
+  const sty=s.sty||{};for(const e of E){if(e.t!=='text'||!e.k||!sty[e.k])continue;const z=sty[e.k];if(/^[0-9A-F]{6}$/.test(z.color||''))e.color=z.color;if(z.size>=8&&z.size<=96)e.size=z.size;if(typeof z.bold==='boolean')e.bold=z.bold;if(typeof z.italic==='boolean')e.italic=z.italic;if(['left','center','right'].includes(z.align))e.align=z.align}
   return E.filter(e=>e.t!=='text'||e.text);
 }
 const MORPH='<mc:AlternateContent xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"><mc:Choice xmlns:p159="http://schemas.microsoft.com/office/powerpoint/2015/09/main" Requires="p159"><p:transition spd="slow" xmlns:p14="http://schemas.microsoft.com/office/powerpoint/2010/main" p14:dur="900"><p159:morph option="byObject"/></p:transition></mc:Choice><mc:Fallback><p:transition spd="slow"><p:fade/></p:transition></mc:Fallback></mc:AlternateContent>';
@@ -919,13 +935,13 @@ function renderQb(){const s=st.slides[st.cur],on=s&&s.type==='table';$('qb').hid
   $('qkinds').innerHTML=v==='chart'?Object.entries(CHARTS).map(([k,l])=>`<button data-k="${k}" aria-pressed="${(s.chart||'col')===k}">${l}</button>`).join(''):''}
 function renderPreview(){
   const n=st.slides.length;st.cur=Math.max(0,Math.min(st.cur,n-1));renderQb();
-  $('big').style.background=hex(st.tpl.bg);$('big').innerHTML=n?slideHtml(st.cur,true):'';
+  $('big').style.background=hex(st.tpl.bg);$('big').innerHTML=n?slideHtml(st.cur,true):'';markSel();
   $('cnt').textContent=n?`Slide ${st.cur+1} / ${n}`:'Chưa có slide';
   $('strip').innerHTML=st.slides.map((s,i)=>`<button class="th" data-i="${i}" aria-label="Slide ${i+1}: ${esc(s.title)}" ${i===st.cur?'aria-current="true"':''}><div class="sl" style="background:${hex(st.tpl.bg)}">${slideHtml(i)}</div></button>`).join('');
   const a=$('strip').querySelector('[aria-current]');if(a)a.scrollIntoView({block:'nearest',inline:'nearest'});
 }
 function renderHs(){const s=st.slides[st.cur];if(!s)return;const h=s.hs||{};$('hStyle').value=h.style||'plain';$('hSize').value=h.size?String(h.size):'';
-  const cu=/^[0-9A-F]{6}$/.test(h.color||'');$('hColor').value=cu?'custom':(h.color||'');$('hCustom').value='#'+(cu?h.color:st.tpl.dark);$('hCustom').disabled=!cu&&$('hColor').value!=='custom';
+  const cu=/^[0-9A-F]{6}$/.test(h.color||'');$('hColor').value=cu?'custom':(h.color||'');$('hCustom').value='#'+(cu?h.color:st.tpl.dark);$('hCustom').disabled=false;$('hCustom').title='Bấm để chọn màu tiêu đề';
   for(const b of $('hAlign').children)b.setAttribute('aria-pressed',(h.align||'left')===b.dataset.a);$('hBold').checked=h.bold!==false;$('hItal').checked=!!h.italic;
   $('hStyle').disabled=['title','section','closing','split'].includes(s.type);$('hStyle').title=$('hStyle').disabled?'Kiểu nền màu / kẻ dưới áp dụng cho slide nội dung':''}
 function renderEditor(){renderHs();renderMediaList();
@@ -1051,6 +1067,7 @@ function snap(d,dx,dy,off){const g=d.gb,T=7;let bx=null,by=null;
   if(by)add(`top:${by.v}px;left:0;right:0;height:0;border-top:1px dashed #e5376b`,by.lab,`top:${Math.min(by.v+4,d.B.height-22)}px;left:4px`);
   return[dx,dy]}
 let rsz=null;
+$('big').addEventListener('pointerdown',e=>{if(!e.target.closest('[data-dk]')&&!e.target.closest('.rh')&&selK){setSel(null)}});
 $('big').addEventListener('pointerdown',e=>{const h=e.target.closest('.rh');if(h){e.preventDefault();e.stopPropagation();const s=st.slides[st.cur],m=(s.media||[]).find(x=>x.id===h.dataset.rh);if(!m)return;
     rsz={m,x:e.clientX,y:e.clientY,w0:m.w,h0:m.h,el:h.parentElement,r:$('big').getBoundingClientRect()};h.setPointerCapture(e.pointerId);return}
   if(e.target.closest('.mplay')){const s=st.slides[st.cur],m=(s.media||[]).find(x=>'m'+x.id===e.target.closest('[data-dk]').dataset.dk);if(m)previewAudio(m.id,e.target.closest('.mplay'));e.stopPropagation();return}},true);
@@ -1067,7 +1084,7 @@ $('big').addEventListener('pointerup',e=>{if(!drag)return;const d=drag;drag=null
     const rd=v=>Math.round(v*1000)/1000;o.dx=rd(Math.max(-W,Math.min(W,o.dx+d.dx/r.width*W)));o.dy=rd(Math.max(-H,Math.min(H,o.dy+d.dy/r.height*H)));
     s.off[d.dk]=o;renderPreview();save()}
   else if(d.el.dataset.ph!==undefined){phTarget=+d.el.dataset.ph;$('fPhoto').click()}
-  else if(d.el.dataset.k)startEdit(d.el)});
+  else if(d.el.dataset.k){setSel(d.el.dataset.k);startEdit(d.el)}});
 $('big').addEventListener('pointercancel',()=>{if(drag){drag=null;renderPreview()}});
 $('bPrev').onclick=()=>{st.cur--;renderPreview();renderEditor()};$('bNext').onclick=()=>{st.cur++;renderPreview();renderEditor()};
 $('tpls').addEventListener('click',e=>{const b=e.target.closest('.tpl');if(!b)return;const t=allTpl().find(x=>x.id===b.dataset.id);if(!t)return;st.tpl={...t};all()});
@@ -1079,7 +1096,7 @@ const upd=f=>{const s=st.slides[st.cur];if(!s)return;f(s);renderPreview();save()
 const setHs=f=>upd(s=>{const h=Object.assign({},s.hs||{});f(h);s.hs=cleanHs(h)});
 $('hStyle').onchange=e=>setHs(h=>h.style=e.target.value);$('hSize').onchange=e=>setHs(h=>h.size=e.target.value?+e.target.value:undefined);
 $('hColor').onchange=e=>{const v=e.target.value;setHs(h=>h.color=v==='custom'?$('hCustom').value.slice(1).toUpperCase():(v||undefined));renderHs()};
-$('hCustom').oninput=e=>{$('hColor').value='custom';setHs(h=>h.color=e.target.value.slice(1).toUpperCase())};
+$('hCustom').oninput=$('hCustom').onchange=e=>{$('hColor').value='custom';setHs(h=>h.color=e.target.value.slice(1).toUpperCase())};
 $('hAlign').onclick=e=>{const b=e.target.closest('button');if(!b)return;setHs(h=>h.align=b.dataset.a);renderHs()};
 $('hBold').onchange=e=>setHs(h=>h.bold=e.target.checked);$('hItal').onchange=e=>setHs(h=>h.italic=e.target.checked);
 $('hAll').onclick=()=>{const src=st.slides[st.cur];if(!src)return;const h=src.hs?JSON.parse(JSON.stringify(src.hs)):undefined;st.slides.forEach(x=>{x.hs=h?JSON.parse(JSON.stringify(h)):undefined});renderPreview();save();toast('Đã áp dụng kiểu tiêu đề cho mọi slide')};
@@ -1413,6 +1430,29 @@ ${txt.slice(0,12000)}`,{modelTier:'default'});if(typeof g==='string')g=JSON.pars
     catch(err){$('aiMsg').textContent=failMsg(err);if(err&&err.code==='not_granted')$('bAI').hidden=true}
     finally{$('bAI').disabled=false}};$('bAI').onclick=()=>precheck(aiRunner)})();
 
+// ---------- Text formatting of the selected block ----------
+let selK=null,selSlide=-1;
+const KNAME=k=>k==='title'?'Tiêu đề':k==='sub'?'Thông điệp / phụ đề':k==='meta'?'Dòng phụ trang bìa':/^i(\d+)h$/.test(k)?'Ý '+(+k.match(/\d+/)[0]+1):/^i(\d+)d$/.test(k)?'Mô tả ý '+(+k.match(/\d+/)[0]+1):
+  /^p(\d+)n$/.test(k)?'Tên người '+(+k.match(/\d+/)[0]+1):/^p(\d+)r$/.test(k)?'Chức danh người '+(+k.match(/\d+/)[0]+1):/^p(\d+)b$/.test(k)?'Tiểu sử':/^p(\d+)q$/.test(k)?'Trích dẫn':/^p(\d+)c$/.test(k)?'Liên hệ':/^p\d+[hl]\d$/.test(k)?'Thành tích':'Khối chữ';
+const kFamily=k=>k.replace(/\d+/g,'#');
+function curEl(){const s=st.slides[st.cur];if(!s||!selK)return null;return layout(s,st.cur,st.slides,T(),deckTitle()).find(e=>e.t==='text'&&e.k===selK)||null}
+function setSel(k){selK=k;selSlide=st.cur;markSel();renderFmt()}
+function markSel(){for(const x of $('big').querySelectorAll('.sel'))x.classList.remove('sel');if(selK&&selSlide!==st.cur)selK=null;if(selK){const el=$('big').querySelector(`[data-k="${CSS.escape(selK)}"]`);if(el)el.classList.add('sel');else selK=null}renderFmt()}
+function renderFmt(){const e=curEl(),on=!!e;$('fmt').classList.toggle('on',on);$('fmtTools').hidden=!on;$('fmtN').textContent=on?'Định dạng: '+KNAME(selK):'Chọn một khối chữ trên slide để định dạng';if(!on)return;
+  const t=st.tpl,z=((st.slides[st.cur].sty)||{})[selK]||{},cols=[['',t.ink,'Mặc định'],[t.dark,t.dark,'Màu đậm'],[t.accent,t.accent,'Màu nhấn'],[t.ink,t.ink,'Màu chữ'],[t.mut,t.mut,'Màu phụ'],['FFFFFF','FFFFFF','Trắng'],['C0392B','C0392B','Đỏ'],['E0A800','E0A800','Vàng']];
+  $('fmtCol').innerHTML=cols.map(([v,c,l],i)=>`<button data-col="${v}" title="${l}" aria-label="${l}" ${i===0?'class="au"':''} style="${i?`background:#${c}`:''}" aria-pressed="${(z.color||'')===v}">${i===0?'A':''}</button>`).join('');
+  $('fmtCustom').value='#'+(e.color||t.ink);$('fmtSize').textContent=Math.round(e.size*10)/10;
+  for(const b of $('fmtTools').querySelectorAll('[data-f]')){const f=b.dataset.f;if(f==='bold')b.setAttribute('aria-pressed',!!e.bold);else if(f==='italic')b.setAttribute('aria-pressed',!!e.italic);else if(['left','center','right'].includes(f))b.setAttribute('aria-pressed',e.align===f)}}
+function setSty(f){if(editing)editing.blur();const s=st.slides[st.cur];if(!s||!selK)return;s.sty=s.sty||{};const z=Object.assign({},s.sty[selK]||{});f(z,curEl());for(const k of Object.keys(z))if(z[k]===undefined||z[k]==='')delete z[k];
+  if(Object.keys(z).length)s.sty[selK]=z;else delete s.sty[selK];save();renderPreview()}
+$('fmtCol').addEventListener('click',e=>{const b=e.target.closest('[data-col]');if(!b)return;setSty(z=>{z.color=b.dataset.col||undefined})});
+$('fmtCustom').addEventListener('input',e=>setSty(z=>{z.color=e.target.value.slice(1).toUpperCase()}));
+$('fmtTools').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;const f=b.dataset.f;
+  if(f==='all'){const s=st.slides[st.cur],z=(s.sty||{})[selK];const fam=kFamily(selK);let n=0;st.slides.forEach((x,i)=>{const ks=new Set(layout(x,i,st.slides,T(),deckTitle()).filter(e=>e.t==='text'&&e.k&&kFamily(e.k)===fam).map(e=>e.k));
+      for(const k of ks){if(i===st.cur&&k===selK)continue;x.sty=x.sty||{};if(z)x.sty[k]={...z};else delete x.sty[k];n++}});save();renderPreview();toast(`Đã áp dụng cho ${n} khối cùng loại (${KNAME(selK).replace(/ \d+$/,'').toLowerCase()}) trên mọi slide`);return}
+  setSty((z,el)=>{if(f==='bigger')z.size=Math.min(96,Math.round(((z.size||el.size)+2)));else if(f==='smaller')z.size=Math.max(8,Math.round(((z.size||el.size)-2)));
+    else if(f==='bold')z.bold=!el.bold;else if(f==='italic')z.italic=!el.italic;else if(['left','center','right'].includes(f))z.align=f;else if(f==='reset'){for(const k of Object.keys(z))delete z[k]}})});
+$('fmt').addEventListener('pointerdown',e=>{if(editing&&e.target.closest('button,input,label'))e.preventDefault()});
 // ---------- People slides ----------
 const PK=[{k:'profile',n:'Hồ sơ nhân vật / diễn giả',d:'Ảnh lớn, tên nổi bật, chức danh và tổ chức ngay dòng đầu, tiểu sử 3–5 câu ngôi thứ ba, 2–3 thành tích hoặc con số, liên hệ.',
    sv:'<svg viewBox="0 0 160 90"><circle cx="34" cy="48" r="22" fill="#c7d2e0"/><rect x="68" y="26" width="70" height="8" rx="2" fill="#0f1b2d"/><rect x="68" y="38" width="46" height="5" fill="#3a6ea5"/><rect x="68" y="48" width="78" height="3" fill="#9ca3af"/><rect x="68" y="54" width="70" height="3" fill="#9ca3af"/><rect x="68" y="64" width="24" height="12" fill="#e5e7eb"/><rect x="95" y="64" width="24" height="12" fill="#e5e7eb"/><rect x="122" y="64" width="24" height="12" fill="#e5e7eb"/></svg>',
