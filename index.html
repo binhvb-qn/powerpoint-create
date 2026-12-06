@@ -276,6 +276,10 @@ details.acc .accb{padding:0 16px 16px;animation:acc .3s ease}
 #ps>*{transition:left .9s cubic-bezier(.65,0,.25,1),top .9s cubic-bezier(.65,0,.25,1),width .9s cubic-bezier(.65,0,.25,1),height .9s cubic-bezier(.65,0,.25,1),background-color .9s}
 #pl{inset:0;transition:none}#pl>*{position:absolute;opacity:0;transform:translateY(1.2cqw);transition:opacity .5s ease,transform .6s cubic-bezier(.2,.7,.2,1)}
 #pl>.in{opacity:1;transform:none}#pl.out>*{opacity:0;transition:opacity .25s}
+.mbar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:52;display:flex;align-items:center;gap:6px;padding:8px 10px;border-radius:12px;background:rgba(12,14,22,.86);color:#fff;backdrop-filter:blur(6px);box-shadow:0 8px 30px rgba(0,0,0,.4);max-width:calc(100vw - 24px);flex-wrap:wrap;justify-content:center;cursor:default;transition:opacity .3s}
+.mbar button{min-height:38px;min-width:42px;padding:0 10px;background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.18);border-radius:8px;font-size:14px}.mbar button:hover{background:rgba(255,255,255,.2)}
+.mbar .pp{min-width:52px;font-size:18px;background:#1240e0;border-color:#1240e0}.mbar input[type=range]{width:clamp(110px,16vw,220px);accent-color:#ffd84d}@media(min-width:760px){.mbar{flex-wrap:nowrap}}.mbar .mt{font:500 12.5px Inter,sans-serif;font-variant-numeric:tabular-nums;min-width:86px;text-align:center;color:#c9cfdd}
+.mbar .mn{font-size:12.5px;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#c9cfdd}.mbar.idle{opacity:.25}.mbar.idle:hover{opacity:1}
 .hud{position:fixed;bottom:12px;right:14px;display:flex;gap:8px;align-items:center;color:#aab;font-size:13px;z-index:51}
 .hud button{background:rgba(255,255,255,.08);color:#fff;border-color:rgba(255,255,255,.2);min-height:36px}
 .mdl{position:fixed;inset:0;background:rgba(5,7,13,.55);display:grid;place-items:center;z-index:65;padding:12px;animation:fi .2s ease}
@@ -313,6 +317,11 @@ details.acc .accb{padding:0 16px 16px;animation:acc .3s ease}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#0b0d12;color:#fff;padding:10px 16px;border-radius:8px;font-size:14px;z-index:60;display:none;max-width:90vw}
 </style>
 <div id="show" role="dialog" aria-label="Trình chiếu"><div class="sl" id="ps"><div id="pp"></div><div id="pm"></div><div id="pl"></div></div>
+  <div class="mbar" id="mbar" hidden role="group" aria-label="Điều khiển video, âm thanh">
+    <button data-a="prevm" title="File trước" aria-label="File trước" hidden>◂</button><span class="mn" id="mbN"></span><button data-a="nextm" title="File sau" aria-label="File sau" hidden>▸</button>
+    <button data-a="back" title="Lùi 10 giây" aria-label="Lùi 10 giây">⏪ 10</button><button data-a="toggle" class="pp" title="Phát / Tạm dừng" aria-label="Phát">▶</button><button data-a="fwd" title="Tới 10 giây" aria-label="Tới 10 giây">10 ⏩</button>
+    <input type="range" id="mbSeek" min="0" max="1000" value="0" aria-label="Vị trí phát"><span class="mt" id="mbT">0:00 / 0:00</span>
+    <button data-a="speed" id="mbSp" title="Tốc độ phát" aria-label="Tốc độ phát">1×</button><button data-a="mute" id="mbMu" title="Tắt / bật tiếng" aria-label="Tắt tiếng">🔊</button></div>
   <div class="hud"><span id="pc"></span><button id="bExit">Thoát (Esc)</button></div></div>
 <div class="mdl" id="skM" role="dialog" aria-modal="true" aria-labelledby="skT" hidden><div class="mbox">
   <div class="mh"><h2 id="skT">⚙ Skill cho Claude</h2><button class="x" data-close aria-label="Đóng">✕</button></div>
@@ -870,9 +879,9 @@ function tableHtml(e){const nr=e.rows.length,fs=(nr<=5?14:nr<=8?12:10)/7.2,num=v
   return`<table class="stbl" style="font-size:${fs}cqw;font-family:${fontCss(e.font)};color:${hex(e.ink)}"><thead><tr>${e.head.map(c=>`<th style="background:${hex(e.hd)};border-color:${hex(e.line)}">${esc(c)}</th>`).join('')}</tr></thead><tbody>${e.rows.map((r,ri)=>`<tr style="background:${ri%2?hex(e.zb):'#fff'}">${r.map((c,ci)=>`<td style="border-color:${hex(e.line)};text-align:${ci&&num(c)?'right':'left'}">${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`}
 function mediaHtml(e,cls,da,pos,ctx){const u=mediaUrl(e.id),pst=okImg(e.poster)?e.poster:'',rh=ctx==='big'?`<span class="rh" data-rh="${e.id}" title="Kéo để đổi kích thước"></span>`:'';
   if(e.kind==='image')return`<div class="md ${cls}"${da} style="${pos}">${u?`<img alt="${esc(e.label||'')}" src="${u}" style="object-fit:${e.fit==='cover'?'cover':'contain'}">`:'<span class="mph">Đang tải ảnh…</span>'}${rh}</div>`;
-  if(e.kind==='video'){if(ctx==='present'&&u)return`<div class="md ${cls}" style="${pos}"><video src="${u}" ${pst?`poster="${pst}"`:''} controls playsinline ${e.auto?'data-auto="1"':''} ${e.loop?'loop':''} style="object-fit:${e.fit==='cover'?'cover':'contain'}"></video></div>`;
+  if(e.kind==='video'){if(ctx==='present'&&u)return`<div class="md ${cls}" style="${pos}"><video src="${u}" ${pst?`poster="${pst}"`:''} playsinline data-name="${esc(e.label||'Video')}" ${e.auto?'data-auto="1"':''} ${e.loop?'loop':''} style="object-fit:${e.fit==='cover'?'cover':'contain'}"></video></div>`;
     return`<div class="md ${cls}"${da} style="${pos}background:#000">${pst?`<img alt="" src="${pst}" style="object-fit:${e.fit==='cover'?'cover':'contain'}">`:''}<span class="mbadge">▶ ${esc(e.label||'Video')}</span>${rh}</div>`}
-  return`<div class="md au ${cls}"${da} style="${pos}"><button class="mplay" data-au="${e.id}" aria-label="Phát âm thanh ${esc(e.label||'')}">🔊</button>${ctx==='present'&&u?`<audio src="${u}" ${e.auto?'data-auto="1"':''} ${e.loop?'loop':''} preload="auto"></audio>`:''}${rh}</div>`}
+  return`<div class="md au ${cls}"${da} style="${pos}"><button class="mplay" data-au="${e.id}" aria-label="Phát âm thanh ${esc(e.label||'')}">🔊</button>${ctx==='present'&&u?`<audio src="${u}" data-name="${esc(e.label||'Âm thanh')}" ${e.auto?'data-auto="1"':''} ${e.loop?'loop':''} preload="auto"></audio>`:''}${rh}</div>`}
 function elHtml(e,cls='',ed=false,ctx){ctx=ctx||(ed?'big':'thumb');
   const da=ed&&e.dk?` data-dk="${e.dk}"${e.k?` data-k="${e.k}"`:''}`:'';
   const pos=`left:${e.x/W*100}%;top:${e.y/H*100}%;width:${e.w/W*100}%;height:${e.h/H*100}%;`;
@@ -1172,17 +1181,43 @@ function pShow(i,back){
   const L=$('pl');L.classList.add('out');
   setTimeout(()=>{L.classList.remove('out');L.innerHTML=rest.map(e=>elHtml(e,'g'+(e.g||0),false,'present')).join('');
     const kids=[...L.children];kids.forEach((k,j)=>{k.style.transitionDelay=(0.25+Math.min(j,14)*0.04)+'s'});
-    requestAnimationFrame(()=>requestAnimationFrame(()=>apply()));for(const v of L.querySelectorAll('[data-auto]')){v.play().then(()=>{const b=v.parentElement.querySelector('.mplay');if(b)b.classList.add('on')}).catch(()=>{})}},250);
+    requestAnimationFrame(()=>requestAnimationFrame(()=>apply()));mSetup(L);for(const v of L.querySelectorAll('[data-auto]')){v.play().then(()=>{const b=v.parentElement.querySelector('.mplay');if(b)b.classList.add('on')}).catch(()=>{})}},250);
   $('pc').textContent=`${i+1} / ${st.slides.length}`;
 }
+// ---------- Media control bar (presenter) ----------
+let mList=[],mCur=null,mIdle;const SPEEDS=[0.5,0.75,1,1.25,1.5,2];
+const fmtT=t=>{t=Math.max(0,t||0);const m=Math.floor(t/60),s=Math.floor(t%60);return m+':'+String(s).padStart(2,'0')};
+function mSetup(L){mList=[...L.querySelectorAll('video,audio')];$('mbar').hidden=!mList.length;if(!mList.length){mCur=null;return}
+  for(const m of mList){for(const ev of['play','pause','timeupdate','loadedmetadata','ratechange','volumechange','ended'])m.addEventListener(ev,()=>{if(m===mCur)mUI();if(ev==='play')mSel(m);if(ev==='play'||ev==='pause'||ev==='ended'){const b=m.parentElement.querySelector('.mplay');if(b)b.classList.toggle('on',!m.paused)}})}
+  mSel(mList.find(m=>m.dataset.auto)||mList[0]);const multi=mList.length>1;for(const b of $('mbar').querySelectorAll('[data-a=prevm],[data-a=nextm]'))b.hidden=!multi;mWake()}
+function mSel(m){if(!m||!mList.includes(m))return;mCur=m;mUI()}
+function mUI(){const m=mCur;if(!m)return;const d=isFinite(m.duration)?m.duration:0;$('mbN').textContent=(mList.length>1?(mList.indexOf(m)+1)+'/'+mList.length+' · ':'')+(m.dataset.name||'');
+  const pp=$('mbar').querySelector('.pp');pp.textContent=m.paused?'▶':'⏸';pp.setAttribute('aria-label',m.paused?'Phát':'Tạm dừng');
+  if(!mSeeking)$('mbSeek').value=d?Math.round(m.currentTime/d*1000):0;$('mbT').textContent=fmtT(m.currentTime)+' / '+fmtT(d);
+  $('mbSp').textContent=(m.playbackRate+'').replace('.',',')+'×';$('mbMu').textContent=m.muted?'🔇':'🔊';$('mbMu').setAttribute('aria-label',m.muted?'Bật tiếng':'Tắt tiếng')}
+let mSeeking=false;
+$('mbSeek').addEventListener('input',e=>{mSeeking=true;const m=mCur;if(m&&isFinite(m.duration)){m.currentTime=e.target.value/1000*m.duration;$('mbT').textContent=fmtT(m.currentTime)+' / '+fmtT(m.duration)}});
+$('mbSeek').addEventListener('change',()=>{mSeeking=false});
+$('mbar').addEventListener('click',e=>{e.stopPropagation();mWake();const b=e.target.closest('button');const m=mCur;if(!b||!m)return;const a=b.dataset.a;
+  if(a==='toggle')m.paused?m.play().catch(()=>{}):m.pause();
+  else if(a==='back')m.currentTime=Math.max(0,m.currentTime-10);else if(a==='fwd')m.currentTime=Math.min(isFinite(m.duration)?m.duration:m.currentTime+10,m.currentTime+10);
+  else if(a==='speed'){const i=SPEEDS.indexOf(m.playbackRate);m.playbackRate=SPEEDS[(i+1)%SPEEDS.length]}
+  else if(a==='mute')m.muted=!m.muted;
+  else if(a==='prevm'||a==='nextm'){const i=mList.indexOf(m),j=(i+(a==='nextm'?1:-1)+mList.length)%mList.length;mSel(mList[j])}
+  mUI()});
+for(const ev of['pointerdown','keydown'])$('mbar').addEventListener(ev,e=>e.stopPropagation());
+function mWake(){$('mbar').classList.remove('idle');clearTimeout(mIdle);mIdle=setTimeout(()=>{if(mCur&&!mCur.paused)$('mbar').classList.add('idle')},3500)}
+$('show').addEventListener('pointermove',()=>{if(!$('mbar').hidden)mWake()});
+addEventListener('keydown',e=>{if(!$('show').classList.contains('on')||!mCur||$('mbar').hidden)return;
+  if(e.key==='k'||e.key==='K'){e.preventDefault();mCur.paused?mCur.play().catch(()=>{}):mCur.pause()}else if(e.key==='j'||e.key==='J'){mCur.currentTime=Math.max(0,mCur.currentTime-10)}else if(e.key==='l'||e.key==='L'){mCur.currentTime+=10}else if(e.key==='m'||e.key==='M'){mCur.muted=!mCur.muted}else return;mUI();mWake()},true);
 function apply(){for(const k of $('pl').children){const g=+((k.getAttribute('class')||'').match(/(?:^|\s)g(\d+)/)||[0,0])[1];k.classList.toggle('in',g<=rev)}}
 function next(){if(rev<maxG){rev++;for(const k of $('pl').children)k.style.transitionDelay='0s';apply()}else if(pi<st.slides.length-1)pShow(pi+1)}
 function prev(){if(pi>0)pShow(pi-1,true)}
-function exitShow(){for(const a of document.querySelectorAll('#pl video,#pl audio'))a.pause();$('show').classList.remove('on');if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}
+function exitShow(){$('mbar').hidden=true;for(const a of document.querySelectorAll('#pl video,#pl audio'))a.pause();$('show').classList.remove('on');if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}
 $('bPlay').onclick=()=>{if(!st.slides.length){toast('Hãy tạo slide trước');return}
   $('ps').style.background=hex(st.tpl.bg);$('show').classList.add('on');$('pl').innerHTML='';pShow(st.cur);
   const r=$('show').requestFullscreen;if(r)r.call($('show')).catch(()=>{})};
-$('show').addEventListener('click',e=>{if(e.target.closest('.hud'))return;const ab=e.target.closest('.mplay');if(ab){const au=ab.parentElement.querySelector('audio');if(au){if(au.paused){au.play().catch(()=>{});ab.classList.add('on')}else{au.pause();ab.classList.remove('on')}}return}if(e.target.closest('video'))return;(e.clientX<innerWidth*0.25?prev:next)()});
+$('show').addEventListener('click',e=>{if(e.target.closest('.hud')||e.target.closest('.mbar'))return;const vv=e.target.closest('#pl video');if(vv){mSel(vv);vv.paused?vv.play().catch(()=>{}):vv.pause();return}const ab=e.target.closest('.mplay');if(ab){const au=ab.parentElement.querySelector('audio');if(au){mSel(au);if(au.paused){au.play().catch(()=>{});ab.classList.add('on')}else{au.pause();ab.classList.remove('on')}}return}if(e.target.closest('video'))return;(e.clientX<innerWidth*0.25?prev:next)()});
 $('bExit').onclick=exitShow;
 addEventListener('keydown',e=>{if(!$('show').classList.contains('on'))return;
   if(['ArrowRight','ArrowDown',' ','PageDown','Enter'].includes(e.key)){e.preventDefault();next()}
